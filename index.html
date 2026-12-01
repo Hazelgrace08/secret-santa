@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#123b2a" />
+  <title>Secret Santa 2026 — Anonymous Task Wall</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --green:#123b2a; --red:#b83b42; --cream:#fffaf0; --ink:#24352d; --muted:#718078; --line:#e8e8df; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:linear-gradient(180deg,#f2f7f0 0%,#fffaf0 58%,#f8eee7 100%); font-family:"DM Sans",sans-serif; }
+    .wrap { width:min(920px,calc(100% - 32px)); margin:0 auto; padding:28px 0 56px; }
+    header { position:relative; overflow:hidden; text-align:center; color:white; background:linear-gradient(135deg,#123b2a,#236343); border-radius:26px; padding:42px 22px 38px; box-shadow:0 16px 45px #123b2a22; }
+    header:before,header:after { content:"✦"; position:absolute; color:#ffffff55; font-size:58px; }
+    header:before { top:12px;left:26px; } header:after { right:28px;bottom:12px; }
+    .eyebrow { letter-spacing:.2em;text-transform:uppercase;font-size:11px;font-weight:700;color:#d8eadb; }
+    h1 { font-family:"Playfair Display",serif;font-size:clamp(34px,7vw,58px);margin:12px 0 8px;line-height:1.08; }
+    header p { margin:0 auto;max-width:560px;color:#e7f0e8;line-height:1.6; }
+    .tag { display:inline-flex;margin-top:20px;padding:8px 13px;border:1px solid #ffffff55;border-radius:99px;font-size:12px;color:#fff; }
+    .panel { background:#fff;border:1px solid #e9ece5;border-radius:22px;padding:24px;margin-top:22px;box-shadow:0 8px 28px #193b2810; }
+    h2 { font-size:19px;margin:0 0 7px; }
+    .sub { color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 18px; }
+    label { display:block;font-size:13px;font-weight:700;margin:14px 0 7px; }
+    input,textarea { width:100%;border:1px solid #dce3da;border-radius:13px;padding:13px 14px;font:inherit;color:var(--ink);outline:none;background:#fcfdfb; }
+    textarea { min-height:100px;resize:vertical; }
+    input:focus,textarea:focus { border-color:#4d8a65;box-shadow:0 0 0 3px #4d8a6518; }
+    .controls { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap; }
+    .hint { font-size:12px;color:var(--muted); }
+    button { border:0;border-radius:12px;background:var(--red);color:white;padding:12px 20px;font:600 14px "DM Sans",sans-serif;cursor:pointer;transition:transform .15s,opacity .15s; }
+    button:hover { transform:translateY(-1px); } button:disabled { opacity:.45;cursor:not-allowed;transform:none; }
+    .feed-head { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px; }
+    .count { color:var(--muted);font-size:12px; }
+    .messages { display:grid;gap:12px; }
+    .message { padding:17px 18px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,#fff,#fffdf8); }
+    .task-top { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px; }
+    .task-number { color:#8b948e;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase; }
+    .recipient { display:inline-block;background:#eaf3eb;color:#245a39;border-radius:99px;padding:6px 10px;font-size:12px;font-weight:700; }
+    .task-text { margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55; }
+    .meta { margin-top:11px;color:#89948d;font-size:11px; }
+    .empty { text-align:center;border:1px dashed #d9e1d7;border-radius:16px;padding:28px 15px;color:var(--muted);font-size:13px; }
+    .notice { display:none;margin-top:12px;border-radius:12px;padding:11px 13px;font-size:13px; }
+    .notice.error { display:block;background:#fff0ef;color:#9e3034; }
+    .notice.ok { display:block;background:#eef8ef;color:#24633c; }
+    footer { text-align:center;padding:22px 8px 0;color:#849087;font-size:11px;line-height:1.6; }
+    .dash-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px; }
+    .stat { background:linear-gradient(135deg,#f2f7f0,#fff);border:1px solid #e1eadf;border-radius:16px;padding:14px 12px;text-align:center; }
+    .stat b { display:block;font-family:"Playfair Display",serif;font-size:30px;color:var(--green);line-height:1.1; }
+    .stat span { font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase; }
+    .today-box { border:1px solid #f0d9d5;background:#fff7f5;border-radius:16px;padding:14px 16px;margin-bottom:16px; }
+    .today-box h3 { margin:0 0 8px;font-size:14px;color:var(--red); }
+    .today-box ul { margin:0;padding-left:18px;font-size:13px;line-height:1.7; }
+    .chips { display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px; }
+    .chip { background:#eaf3eb;color:#245a39;border:1px solid #d4e5d6;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700; }
+    .chip.active { background:var(--green);color:#fff;border-color:var(--green); }
+    .tools { display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px; }
+    .tools input[type=search] { flex:1;min-width:180px; }
+    .ghost { background:#fff;color:var(--green);border:1px solid #cfdccf; }
+    .day-head { display:flex;align-items:center;gap:10px;margin:18px 0 4px;font-size:13px;font-weight:700;color:var(--green); }
+    .day-head:after { content:"";flex:1;height:1px;background:var(--line); }
+    .day-head small { color:var(--muted);font-weight:600; }
+    @media(max-width:560px) { .dash-grid{grid-template-columns:repeat(2,1fr)} .tools button{flex:1} }
+    @media(max-width:560px) { .wrap{width:calc(100% - 20px);padding-top:10px} header{border-radius:19px;padding:34px 17px} .panel{padding:18px;border-radius:18px} .controls button{width:100%} }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">A little mystery • A lot of Christmas cheer</div>
+      <h1>Secret Santa<br>Task Wall</h1>
+      <p>Send a fun task to any colleague. Everyone can see who received each task, but the sender stays anonymous!</p>
+      <div class="tag">🎄 Anonymous sender · Public recipient and task</div>
+    </header>
+
+    <section class="panel">
+      <h2>🎁 Give a task to a colleague</h2>
+      <p class="sub">Choose any colleague and write a friendly dare or festive challenge. Your name is not requested or displayed.</p>
+      <form id="task-form">
+        <label for="recipient">Who is receiving this task?</label>
+        <input id="recipient" maxlength="60" required placeholder="Enter colleague's name">
+        <label for="task-input">What is their task?</label>
+        <textarea id="task-input" maxlength="500" required placeholder="Example: Sing a Christmas song for 30 seconds..."></textarea>
+        <div class="controls">
+          <span class="hint"><span id="char-count">0</span>/500 characters · Sender remains anonymous</span>
+          <button id="send-button" type="submit">Post task anonymously ✨</button>
+        </div>
+        <div id="notice" class="notice" role="status"></div>
+      </form>
+    </section>
+
+    <section class="panel" id="dashboard">
+      <h2>📊 Daily dashboard</h2>
+      <p class="sub">Everyone's tasks in one place, grouped day by day. Check back every day to see who got what.</p>
+      <div class="dash-grid">
+        <div class="stat"><b id="stat-total">0</b><span>Total tasks</span></div>
+        <div class="stat"><b id="stat-today">0</b><span>Today</span></div>
+        <div class="stat"><b id="stat-people">0</b><span>Colleagues</span></div>
+        <div class="stat"><b id="stat-days">0</b><span>Days active</span></div>
+      </div>
+      <div class="today-box" id="today-box"><h3>🎅 Today's tasks</h3><ul id="today-list"></ul></div>
+      <label style="margin-top:0">Filter by colleague</label>
+      <div class="chips" id="people-chips"></div>
+      <div class="tools">
+        <input type="search" id="search" placeholder="Search a name or task…" aria-label="Search tasks">
+        <button type="button" class="ghost" id="export-btn">⬇ Export</button>
+        <button type="button" class="ghost" id="import-btn">⬆ Import</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </div>
+      <div class="hint" style="margin-top:8px">Export saves all tasks to a file. Import merges a file from someone else, so tasks collected on different devices can be shown together.</div>
+    </section>
+
+    <section class="panel">
+      <div class="feed-head">
+        <div><h2>💌 All Secret Santa tasks</h2><p class="sub" style="margin:5px 0 0">Everyone can see every task and its recipient.</p></div>
+        <span class="count" id="task-count">0 tasks</span>
+      </div>
+      <div class="messages" id="tasks">
+        <div class="empty">No tasks yet. Be the first to surprise a colleague! 🎅</div>
+      </div>
+    </section>
+    <footer>Made for festive fun · Be kind and keep tasks respectful<br>Tasks are stored in this browser only.</footer>
+  </main>
+
+  <script>
+    // No Firebase / no server. Tasks are saved in this browser's localStorage.
+    const STORAGE_KEY = "secretSantaTasks";
+
+    const form = document.getElementById("task-form");
+    const recipientInput = document.getElementById("recipient");
+    const taskInput = document.getElementById("task-input");
+    const button = document.getElementById("send-button");
+    const notice = document.getElementById("notice");
+    const tasksEl = document.getElementById("tasks");
+    const countEl = document.getElementById("task-count");
+    const charCount = document.getElementById("char-count");
+
+    taskInput.addEventListener("input", () => charCount.textContent = taskInput.value.length);
+
+    function showNotice(text, type) {
+      notice.textContent = text;
+      notice.className = "notice " + type;
+    }
+    function loadTasks() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch (e) { return []; }
+    }
+    function saveTasks(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+    let activePerson = null;   // lower-cased recipient or null
+    let searchText = "";
+
+    const $ = id => document.getElementById(id);
+    const dayKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+    function dayLabel(key) {
+      if (key === "earlier") return "Earlier";
+      const today = dayKey(Date.now()), yest = dayKey(Date.now() - 864e5);
+      const [y, m, d] = key.split("-").map(Number);
+      const pretty = new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short", year: "numeric" });
+      return key === today ? "Today · " + pretty : key === yest ? "Yesterday · " + pretty : pretty;
+    }
+    function timeOf(ts) { return ts ? new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""; }
+
+    function renderDashboard(all) {
+      const today = dayKey(Date.now());
+      const todays = all.filter(t => t.createdAt && dayKey(t.createdAt) === today);
+      const people = new Map();
+      all.forEach(t => { const k = t.recipient.toLowerCase(); const p = people.get(k) || { name: t.recipient, n: 0 }; p.n++; people.set(k, p); });
+      $("stat-total").textContent = all.length;
+      $("stat-today").textContent = todays.length;
+      $("stat-people").textContent = people.size;
+      $("stat-days").textContent = new Set(all.filter(t => t.createdAt).map(t => dayKey(t.createdAt))).size;
+
+      const list = $("today-list"); list.replaceChildren();
+      if (!todays.length) { const li = document.createElement("li"); li.textContent = "No tasks posted today yet."; list.append(li); }
+      todays.forEach(t => { const li = document.createElement("li"); li.textContent = `${t.recipient}: ${t.task}`; list.append(li); });
+
+      const chips = $("people-chips"); chips.replaceChildren();
+      const mk = (label, key) => {
+        const b = document.createElement("button"); b.type = "button";
+        b.className = "chip" + (activePerson === key ? " active" : ""); b.textContent = label;
+        b.addEventListener("click", () => { activePerson = (activePerson === key ? null : key); refresh(); });
+        chips.append(b);
+      };
+      const allChip = document.createElement("button"); allChip.type = "button";
+      allChip.className = "chip" + (activePerson === null ? " active" : ""); allChip.textContent = `Everyone (${all.length})`;
+      allChip.addEventListener("click", () => { activePerson = null; refresh(); }); chips.append(allChip);
+      [...people.entries()].sort((a, b) => b[1].n - a[1].n || a[1].name.localeCompare(b[1].name)).forEach(([k, p]) => mk(`${p.name} (${p.n})`, k));
+    }
+
+    function renderTasks(all) {
+      const q = searchText.trim().toLowerCase();
+      const items = all.map((t, i) => ({ ...t, num: all.length - i }))
+        .filter(t => (!activePerson || t.recipient.toLowerCase() === activePerson) &&
+                     (!q || t.recipient.toLowerCase().includes(q) || t.task.toLowerCase().includes(q)));
+      tasksEl.replaceChildren();
+      countEl.textContent = `${items.length} ${items.length === 1 ? "task" : "tasks"}`;
+      if (!items.length) {
+        const empty = document.createElement("div"); empty.className = "empty";
+        empty.textContent = all.length ? "No tasks match this filter." : "No tasks yet. Be the first to surprise a colleague! 🎅";
+        tasksEl.append(empty); return;
+      }
+      let lastKey = null, group = null;
+      items.forEach(item => {
+        const key = item.createdAt ? dayKey(item.createdAt) : "earlier";
+        if (key !== lastKey) {
+          const head = document.createElement("div"); head.className = "day-head";
+          const count = items.filter(t => (t.createdAt ? dayKey(t.createdAt) : "earlier") === key).length;
+          head.append(document.createTextNode(dayLabel(key) + " "));
+          const sm = document.createElement("small"); sm.textContent = `(${count})`; head.append(sm);
+          tasksEl.append(head);
+          group = document.createElement("div"); group.className = "messages"; tasksEl.append(group); lastKey = key;
+        }
+        const card = document.createElement("article"); card.className = "message";
+        const top = document.createElement("div"); top.className = "task-top";
+        const number = document.createElement("span"); number.className = "task-number";
+        number.textContent = `Task #${String(item.num).padStart(3, "0")}`;
+        const to = document.createElement("span"); to.className = "recipient"; to.textContent = `🎁 To: ${item.recipient}`;
+        const body = document.createElement("p"); body.className = "task-text"; body.textContent = item.task;
+        const meta = document.createElement("div"); meta.className = "meta";
+        meta.textContent = "From: Anonymous Santa 🎅" + (item.createdAt ? " · " + timeOf(item.createdAt) : "");
+        top.append(number, to); card.append(top, body, meta); group.append(card);
+      });
+    }
+
+    function sortedTasks() { return loadTasks().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); }
+
+    $("search").addEventListener("input", e => { searchText = e.target.value; renderTasks(sortedTasks()); });
+
+    $("export-btn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(sortedTasks(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = `secret-santa-tasks-${dayKey(Date.now())}.json`; a.click(); URL.revokeObjectURL(a.href);
+    });
+    $("import-btn").addEventListener("click", () => $("import-file").click());
+    $("import-file").addEventListener("change", async e => {
+      const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data)) throw new Error("not a list");
+        const have = loadTasks(); const seen = new Set(have.map(t => `${t.createdAt}|${t.recipient}|${t.task}`));
+        let added = 0;
+        data.forEach(t => {
+          if (!t || typeof t.recipient !== "string" || typeof t.task !== "string") return;
+          const rec = { recipient: t.recipient.trim().slice(0, 60), task: t.task.trim().slice(0, 500), createdAt: Number(t.createdAt) || 0 };
+          if (!rec.recipient || !rec.task) return;
+          const k = `${rec.createdAt}|${rec.recipient}|${rec.task}`;
+          if (!seen.has(k)) { seen.add(k); have.push(rec); added++; }
+        });
+        saveTasks(have); refresh(); showNotice(`Imported ${added} new task${added === 1 ? "" : "s"}.`, "ok");
+      } catch (err) { showNotice("That file couldn't be imported. Use a file exported from this page.", "error"); }
+    });
+
+    // newest first
+    function refresh() { const all = sortedTasks(); renderDashboard(all); renderTasks(all); }
+    refresh();
+    // keep other open tabs of this page in sync
+    window.addEventListener("storage", e => { if (e.key === STORAGE_KEY) refresh(); });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const recipient = recipientInput.value.trim().slice(0, 60);
+      const task = taskInput.value.trim().slice(0, 500);
+      if (!recipient || !task) return;
+      try {
+        const items = loadTasks();
+        items.unshift({ recipient, task, createdAt: Date.now() });
+        saveTasks(items);
+        recipientInput.value = "";
+        taskInput.value = "";
+        charCount.textContent = "0";
+        refresh();
+        showNotice("Your task has been posted anonymously! 🎄", "ok");
+      } catch (error) {
+        console.error(error);
+        showNotice("Task couldn't be saved. Browser storage may be disabled.", "error");
+      }
+    });
+  </script>
+</body>
+</html>
